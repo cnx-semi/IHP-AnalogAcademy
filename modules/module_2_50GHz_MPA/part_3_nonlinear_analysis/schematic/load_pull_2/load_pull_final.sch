@@ -37,7 +37,7 @@
   <SpicePar SpicePar1 1 1520 110 -28 16 0 0 "y=1" 1>
   <.SW SW3 1 1330 -20 0 61 0 0 "HB1" 1 "lin" 1 "y" 1 "0.001" 1 "0.05" 1 "300" 1>
   <R R2 1 2120 190 15 -26 0 1 "50 Ohm" 1 "26.85" 0 "0.0" 0 "0.0" 0 "26.85" 0 "US" 0>
-  <SpiceLib SpiceLib1 1 1890 -30 -12 16 0 0 "/home/pedersen/IHP-Open-PDK/ihp-sg13g2/libs.tech/xyce/models/cornerHBT.lib" 1 "hbt_typ" 1>
+  <SpiceLib SpiceLib1 1 1890 -30 -12 16 0 0 "/opt/tools/pdk/IHP-Open-PDK/ihp-sg13g2/libs.tech/xyce/models/cornerHBT.lib" 1 "hbt_typ" 1>
   <C C14 1 1390 270 -26 17 0 0 "43 fF" 1 "" 0 "neutral" 0>
   <C C15 1 1990 100 -26 17 0 0 "160 fF" 1 "" 0 "neutral" 0>
   <INDQ LQ2 1 1780 50 8 -12 0 3 "320pH" 1 "13" 1 "50e9" 0 "Linear" 0 "26.85" 0>
@@ -75,6 +75,8 @@
   <1920 260 1920 260 "Vcc" 1950 230 0 "">
   <2120 100 2120 100 "Vout" 2140 40 0 "">
   <1780 -20 1780 -20 "Vcc" 1810 -50 0 "">
+  <1780 220 1780 240 "" 0 0 0 "">
+  <1780 300 1780 320 "" 0 0 0 "">
 </Wires>
 <Diagrams>
   <Rect 2270 370 240 160 3 #c0c0c0 1 00 1 -2.5e+11 1e+11 2.5e+11 1 -0.00148057 0.01 0.0162862 1 -1 1 1 315 0 225 1 0 0 "" "" "">

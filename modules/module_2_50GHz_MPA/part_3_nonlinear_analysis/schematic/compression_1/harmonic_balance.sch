@@ -38,7 +38,7 @@
   <IProbe Pr3 1 2070 100 -26 16 0 0>
   <GND * 1 1920 370 0 0 0 0>
   <Vdc V1 1 1920 320 18 -26 0 1 "1.65V" 1>
-  <SpiceLib SpiceLib1 1 1300 -170 -12 16 0 0 "/home/pedersen/IHP-Open-PDK/ihp-sg13g2/libs.tech/xyce/models/cornerHBT.lib" 1 "hbt_typ" 1>
+  <SpiceLib SpiceLib1 1 1300 -170 -12 16 0 0 "/opt/tools/pdk/IHP-Open-PDK/ihp-sg13g2/libs.tech/xyce/models/cornerHBT.lib" 1 "hbt_typ" 1>
   <.HB HB1 1 1410 -60 0 61 0 0 "50 GHz" 0 "5" 1 "1 pA" 0 "1 uV" 0 "0.001" 0 "150" 0>
   <R R3 1 1330 370 15 -26 0 1 "50 Ohm" 1 "26.85" 0 "0.0" 0 "0.0" 0 "26.85" 0 "european" 0>
   <GND * 1 1330 500 0 0 0 0>
@@ -81,6 +81,8 @@
   <1780 -20 1780 -20 "Vcc" 1810 -50 0 "">
   <2120 100 2120 100 "Vout" 2150 70 0 "">
   <1920 260 1920 260 "Vcc" 1950 230 0 "">
+  <1780 220 1780 240 "" 0 0 0 "">
+  <1780 300 1780 320 "" 0 0 0 "">
 </Wires>
 <Diagrams>
   <Rect 2060 630 240 160 3 #c0c0c0 1 00 1 -2.5e+11 1e+11 2.5e+11 1 -0.468251 2 5.15076 1 -1 1 1 315 0 225 1 0 0 "" "" "">

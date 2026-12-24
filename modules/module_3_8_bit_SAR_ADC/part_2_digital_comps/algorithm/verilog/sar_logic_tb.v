@@ -10,8 +10,8 @@ module sar_logic_tb();
     reg En;
 
     // Outputs
-    wire [7:0] B;
-    wire [7:0] BN;
+    wire [6:0] B;
+    wire [6:0] BN;
     wire [7:0] D;
 
     // Instantiate the SAR Logic module

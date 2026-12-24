@@ -2,6 +2,7 @@
 
 import os
 import skrf 
+from skrf.vectorFitting import VectorFitting  # not exported by skrf itself since 2.0
 import argparse
 from matplotlib import pyplot as plt
 import numpy as np
@@ -28,7 +29,7 @@ freq = nw.frequency
 f = freq.f
 
 # vector fitting
-vf = skrf.VectorFitting(nw)
+vf = VectorFitting(nw)
 if numpoles > 0:
   vf.vector_fit(n_poles_real=numpoles, n_poles_cmplx=0)
   fitmode = 'defined by commandline parameter'
