@@ -32,8 +32,8 @@ N 850 -350 850 -330 {lab=vss}
 N 740 -350 850 -350 {lab=vss}
 N 960 -490 1050 -490 {lab=vout}
 N 960 -520 960 -490 {lab=vout}
-N 1000 -550 1040 -550 {lab=V+}
-N 660 -550 700 -550 {lab=V-}
+N 1000 -550 1040 -550 {lab=V-}
+N 660 -550 700 -550 {lab=V+}
 N 700 -680 810 -680 {lab=iout}
 C {sg13g2_pr/sg13_lv_pmos.sym} 720 -550 0 0 {name=M1
 l=5.20u
@@ -88,5 +88,5 @@ C {iopin.sym} 850 -750 0 0 {name=p8 lab=vdd}
 C {iopin.sym} 590 -610 0 0 {name=p3 lab=iout}
 C {iopin.sym} 1050 -490 0 0 {name=p5 lab=vout}
 C {iopin.sym} 850 -330 0 0 {name=p4 lab=vss}
-C {iopin.sym} 1040 -550 0 0 {name=p2 lab=V+}
-C {iopin.sym} 660 -550 0 1 {name=p6 lab=V-}
+C {iopin.sym} 1040 -550 0 0 {name=p2 lab=V-}
+C {iopin.sym} 660 -550 0 1 {name=p6 lab=V+}
