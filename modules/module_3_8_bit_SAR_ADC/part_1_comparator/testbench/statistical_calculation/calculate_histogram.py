@@ -74,7 +74,7 @@ def create_histogram(results, mean, std_dev):
     if not os.path.exists(histogram_dir):
         os.makedirs(histogram_dir)
 
-    plt.style.use('seaborn-whitegrid')
+    plt.style.use('seaborn-v0_8-whitegrid')
     fig, ax = plt.subplots(figsize=(8, 6))
 
     # Plot histogram
