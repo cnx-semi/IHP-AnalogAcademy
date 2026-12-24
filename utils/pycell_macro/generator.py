@@ -20,11 +20,13 @@ def parse_netlist(netlist: str) -> List[Dict[str, str]]:
         'opin': re.compile(r"^\*\.opin\s+(\S+)\s*$", re.MULTILINE),
         'iopin': re.compile(r"^\*\.iopin\s+(\S+)\s*$", re.MULTILINE),
         'bjt': re.compile(r"^XQ(\S+)\s+\S+\s+\S+\s+\S+\s+\S+\s+(\S+)\s+Nx=([\d\.]+)(?:\s+le=([\d\.e-]+))?\s*$", re.MULTILINE),
-        'capacitor': re.compile(r"^XC(\S+)\s+\S+\s+\S+\s+(\S+)\s+w=([\d\.e-]+)\s+l=([\d\.e-]+)\s+m=([\d\.]+)\s*$", re.MULTILINE),
+        'capacitor': re.compile(r"^XC(\S+)\s+\S+\s+\S+\s+(\S+)\s+w=([\d\.e-]+)\s+l=([\d\.e-]+)(?:\s+m=([\d\.]+))?(?:\s+\w+=\S+)*\s*$", re.MULTILINE),
         'diode': re.compile(r"^XD(\S+)\s+\S+\s+\S+\s+(\S+)\s+l=([\d\.a-zA-Z]+)\s+w=([\d\.a-zA-Z]+)\s*$", re.MULTILINE),
-        'resistor': re.compile(r"^XR(\S+)\s+\S+\s+\S+\s+(\S+)\s+w=([\d\.e-]+)\s+l=([\d\.e-]+)\s+m=([\d\.]+)\s+b=([\d\.]+)\s*$", re.MULTILINE),
-        'mosfet': re.compile(r"^XM(\S+)\s+\S+\s+\S+\s+\S+\s+\S+\s+(\S+)\s+w=([\d\.u-]+)\s+l=([\d\.u-]+)\s+ng=([\d\.]+)\s+m=([\d\.]+)(?:\s+rfmode=([\d\.]+))?\s*$", re.MULTILINE),
-        'tap': re.compile(r"^XR(\S+)\s+\S+\s+\S+\s+(\S+)\s*$", re.MULTILINE)
+        # rppd/rhigh/rsil have a substrate pin (sub!) since the 2026 PDK versions
+        'resistor': re.compile(r"^XR(\S+)\s+\S+\s+\S+\s+(?:\S+\s+)?(rppd|rhigh|rsil)\s+w=([\d\.e-]+)\s+l=([\d\.e-]+)(?:\s+m=([\d\.]+))?\s+b=([\d\.]+)(?:\s+\w+=\S+)*\s*$", re.MULTILINE),
+        # newer PDK versions append further parameters (mm_ok=...)
+        'mosfet': re.compile(r"^XM(\S+)\s+\S+\s+\S+\s+\S+\s+\S+\s+(\S+)\s+w=([\d\.a-zA-Z-]+)\s+l=([\d\.a-zA-Z-]+)\s+ng=([\d\.]+)(?:\s+m=([\d\.]+))?(?:\s+rfmode=([\d\.]+))?(?:\s+(?!rfmode)\w+=\S+)*\s*$", re.MULTILINE),
+        'tap': re.compile(r"^XR(\S+)\s+\S+\s+\S+\s+(ntap1|ptap1)(?:\s+\w+=\S+)*\s*$", re.MULTILINE)
     }
 
     components = []
@@ -53,7 +55,7 @@ def parse_netlist(netlist: str) -> List[Dict[str, str]]:
             'model': match.group(2),
             'w': match.group(3),
             'l': match.group(4),
-            'm': match.group(5)
+            'm': match.group(5) or '1'
         })
 
     # Parse diodes
@@ -72,7 +74,7 @@ def parse_netlist(netlist: str) -> List[Dict[str, str]]:
             'model': match.group(2),
             'w': match.group(3),
             'l': match.group(4),
-            'm': match.group(5),
+            'm': match.group(5) or '1',
             'b': match.group(6)
         })
 
@@ -84,7 +86,7 @@ def parse_netlist(netlist: str) -> List[Dict[str, str]]:
             'w': match.group(3),
             'l': match.group(4),
             'ng': match.group(5),
-            'm': match.group(6),
+            'm': match.group(6) or '1',
             'rfmode': match.group(7) if match.group(7) else None
         })
     
@@ -98,13 +100,25 @@ def parse_netlist(netlist: str) -> List[Dict[str, str]]:
     return components
 
 
+def to_um(value: str) -> float:
+    """'3.64u' -> 3.64, '720n' -> 0.72, '5e-6' -> 5.0"""
+    scale = {'u': 1.0, 'n': 1e-3, 'm': 1e3}
+    if value[-1] in scale:
+        return round(float(value[:-1]) * scale[value[-1]], 6)
+    return round(float(value) * 1e6, 6)
+
+
 def generate_devices(netlist: str, output: str):
     
     components = parse_netlist(netlist)
-    lib = pya.Library.library_by_name(LIB)
+    if not components:
+        raise ValueError('no devices recognised in the netlist: export it from xschem as a simulation netlist (XM..., XR..., XC...)')
+    # current PDK versions register the library for the technology sg13g2 only
+    lib = pya.Library.library_by_name(LIB, 'sg13g2') or pya.Library.library_by_name(LIB)
 
     layout = klayout.db.Layout(True)
     layout.dbu = 0.001
+    layout.technology_name = 'sg13g2'
     top_cell = layout.cell(layout.add_cell('gallery'))
     
     res = find_instances_by_model(components, 'rppd')
@@ -186,8 +200,8 @@ def generate_devices(netlist: str, output: str):
     y_offset = y_offset + hmax
     hmax = 0
     for item in mos:
-        width = float(item['w'][:-1])
-        length = float(item['l'][:-1])
+        width = to_um(item['w'])
+        length = to_um(item['l'])
         ng = int(item['ng'])
         m = int(item['m'])
         for i in range(1,m+1):
@@ -212,8 +226,8 @@ def generate_devices(netlist: str, output: str):
     hmax = 0
     
     for item in mos:
-        width = float(item['w'][:-1])
-        length = float(item['l'][:-1])
+        width = to_um(item['w'])
+        length = to_um(item['l'])
         ng = int(item['ng'])
         m = int(item['m'])
         for i in range(1,m+1):
@@ -236,8 +250,8 @@ def generate_devices(netlist: str, output: str):
     hmax = 0
     for item in mos:
         name = item['name']
-        width = float(item['w'][:-1])
-        length = float(item['l'][:-1])
+        width = to_um(item['w'])
+        length = to_um(item['l'])
         ng = int(item['ng'])
         m = int(item['m'])
         for i in range(1,m+1):
@@ -260,8 +274,8 @@ def generate_devices(netlist: str, output: str):
     hmax = 0
     for item in mos:
         name = item['name']
-        width = float(item['w'][:-1])
-        length = float(item['l'][:-1])
+        width = to_um(item['w'])
+        length = to_um(item['l'])
         ng = int(item['ng'])
         m = int(item['m'])
         for i in range(1,m+1):
@@ -308,8 +322,8 @@ def generate_devices(netlist: str, output: str):
     for item in dant:
         name = item['name']
         model = item['model']
-        width = float(item['w'][:-1])
-        length = float(item['l'][:-1])
+        width = to_um(item['w'])
+        length = to_um(item['l'])
         pcell_decl = lib.layout().pcell_declaration('dantenna')
         params = pcell_decl.params_as_hash(pcell_decl.get_parameters())
         pcell = layout.add_pcell_variant(lib, pcell_decl.id(), {'w': f'{width}u', 'l': f'{length}u'})
@@ -330,8 +344,8 @@ def generate_devices(netlist: str, output: str):
     for item in dant:
         name = item['name']
         model = item['model']
-        width = float(item['w'][:-1])
-        length = float(item['l'][:-1])
+        width = to_um(item['w'])
+        length = to_um(item['l'])
         pcell_decl = lib.layout().pcell_declaration('dpantenna')
         params = pcell_decl.params_as_hash(pcell_decl.get_parameters())
         pcell = layout.add_pcell_variant(lib, pcell_decl.id(), {'w': f'{width}u', 'l': f'{length}u'})
