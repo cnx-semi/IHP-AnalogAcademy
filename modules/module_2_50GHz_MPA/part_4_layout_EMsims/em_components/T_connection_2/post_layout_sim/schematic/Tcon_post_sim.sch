@@ -27,6 +27,7 @@
   <C C15 1 2150 100 -26 17 0 0 "160 fF" 1 "" 0 "neutral" 0>
   <INDQ LQ2 1 1940 50 -62 -26 0 3 "320 pH" 1 "13" 1 "50e9" 0 "Linear" 0 "26.85" 0>
   <.HB HB1 1 1460 -50 0 61 0 0 "50 GHz" 0 "3" 1 "1 pA" 0 "1 uV" 0 "0.001" 0 "150" 0>
+  <SpiceOptions SpiceOptions1 1 1460 90 -38 16 0 0 "LINSOL-HB" 0 "type=belos" 1 "az_tol=1e-10" 1 "az_max_iter=1000" 1 "az_kspace=1000" 1 "prec_type=block_jacobi" 1>
   <C C13 1 1720 280 -26 17 0 0 "100 fF" 1 "" 0 "neutral" 0>
   <R R1 1 1720 210 -26 15 0 0 "5 kOhm" 1 "26.85" 0 "0.0" 0 "0.0" 0 "26.85" 0 "US" 0>
   <GND * 1 1220 490 0 0 0 0>
