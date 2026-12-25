@@ -1,11 +1,32 @@
 # test scikit-rf vector fit for S-parameters
 
 import os
+import re
 import skrf 
 from skrf.vectorFitting import VectorFitting  # not exported by skrf itself since 2.0
 import argparse
 from matplotlib import pyplot as plt
 import numpy as np
+
+def rescale_states(filename, k=1e12):
+    """scikit-rf writes the state networks with 1 F and 1e-13 Ohm and output gains of 1e12 S.
+    ngspice returns wrong S-parameters for that and Xyce harmonic balance does not converge.
+    Scaling every state voltage by k (C/k, R*k, state couplings/k, output gains/k) is the same circuit."""
+    lines = []
+    for line in open(filename):
+        t = line.split()
+        if t:
+            name = t[0]
+            coupling = name.startswith('Gp')                    # state to state
+            output = re.match(r'Gr\d', name) is not None         # state to port
+            if re.match(r'Cx\d', name) or coupling or output:
+                line = ' '.join(t[:-1] + [repr(float(t[-1]) / k)]) + '\n'
+            elif re.match(r'Rp\d', name):
+                line = ' '.join(t[:-1] + [repr(float(t[-1]) * k)]) + '\n'
+        lines.append(line)
+    with open(filename, 'w') as out:
+        out.writelines(lines)
+
 
 print('Vector fitting from SnP S-parameter file')
 print('Command line parameters: SnP_filename [numpoles]')
@@ -71,6 +92,7 @@ extension = os.path.splitext(args.snp)[1]
 # write SPICE netlist
 netlist_filename = base_filename + '.sp'
 vf.write_spice_subcircuit_s(netlist_filename)
+rescale_states(netlist_filename)
 
 
 # write S-parameter file of fitted network
